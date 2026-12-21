@@ -21,7 +21,7 @@ const createProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
   try {
-    const items = await Product.find();
+    const items = await Product.find().populate('category_id brand_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Product ro'yxati olindi",
@@ -39,7 +39,7 @@ const getProducts = async (req, res) => {
 
 const getProductById = async (req, res) => {
   try {
-    const item = await Product.findById(req.params.id);
+    const item = await Product.findById(req.params.id).populate('category_id brand_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Product topilmadi' });
     }
@@ -115,7 +115,7 @@ const searchProduct = async (req, res) => {
         { name: { $regex: query, $options: 'i' } },
         { description: { $regex: query, $options: 'i' } },
       ],
-    });
+    }).populate('category_id brand_id');
 
     if (result.length === 0) {
       return res.json({ message: 'Bunday product topilmadi' });

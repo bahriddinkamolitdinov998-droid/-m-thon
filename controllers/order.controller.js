@@ -21,7 +21,7 @@ const createOrder = async (req, res) => {
 
 const getOrders = async (req, res) => {
   try {
-    const items = await Order.find();
+    const items = await Order.find().populate('user_id address_id coupon_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Order ro'yxati olindi",
@@ -39,7 +39,7 @@ const getOrders = async (req, res) => {
 
 const getOrderById = async (req, res) => {
   try {
-    const item = await Order.findById(req.params.id);
+    const item = await Order.findById(req.params.id).populate('user_id address_id coupon_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Order topilmadi' });
     }
@@ -114,7 +114,7 @@ const searchOrder = async (req, res) => {
       $or: [
         { status: { $regex: query, $options: 'i' } },
       ],
-    });
+    }).populate('user_id address_id coupon_id');
 
     if (result.length === 0) {
       return res.json({ message: 'Bunday order topilmadi' });

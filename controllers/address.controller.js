@@ -21,7 +21,7 @@ const createAddress = async (req, res) => {
 
 const getAddresss = async (req, res) => {
   try {
-    const items = await Address.find();
+    const items = await Address.find().populate('user_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Address ro'yxati olindi",
@@ -39,7 +39,7 @@ const getAddresss = async (req, res) => {
 
 const getAddressById = async (req, res) => {
   try {
-    const item = await Address.findById(req.params.id);
+    const item = await Address.findById(req.params.id).populate('user_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Address topilmadi' });
     }
@@ -117,7 +117,7 @@ const searchAddress = async (req, res) => {
         { street: { $regex: query, $options: 'i' } },
         { postal_code: { $regex: query, $options: 'i' } },
       ],
-    });
+    }).populate('user_id');
 
     if (result.length === 0) {
       return res.json({ message: 'Bunday address topilmadi' });

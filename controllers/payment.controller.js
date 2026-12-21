@@ -21,7 +21,7 @@ const createPayment = async (req, res) => {
 
 const getPayments = async (req, res) => {
   try {
-    const items = await Payment.find();
+    const items = await Payment.find().populate('order_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Payment ro'yxati olindi",
@@ -39,7 +39,7 @@ const getPayments = async (req, res) => {
 
 const getPaymentById = async (req, res) => {
   try {
-    const item = await Payment.findById(req.params.id);
+    const item = await Payment.findById(req.params.id).populate('order_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Payment topilmadi' });
     }
@@ -116,7 +116,7 @@ const searchPayment = async (req, res) => {
         { status: { $regex: query, $options: 'i' } },
         { transaction_code: { $regex: query, $options: 'i' } },
       ],
-    });
+    }).populate('order_id');
 
     if (result.length === 0) {
       return res.json({ message: 'Bunday payment topilmadi' });

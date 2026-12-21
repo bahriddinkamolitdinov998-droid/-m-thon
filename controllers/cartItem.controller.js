@@ -21,7 +21,7 @@ const createCartItem = async (req, res) => {
 
 const getCartItems = async (req, res) => {
   try {
-    const items = await CartItem.find();
+    const items = await CartItem.find().populate('user_id product_id');
     return res.status(200).json({
       success: true,
       message: "Barcha CartItem ro'yxati olindi",
@@ -39,7 +39,7 @@ const getCartItems = async (req, res) => {
 
 const getCartItemById = async (req, res) => {
   try {
-    const item = await CartItem.findById(req.params.id);
+    const item = await CartItem.findById(req.params.id).populate('user_id product_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'CartItem topilmadi' });
     }

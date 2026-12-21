@@ -21,7 +21,7 @@ const createInventory = async (req, res) => {
 
 const getInventorys = async (req, res) => {
   try {
-    const items = await Inventory.find();
+    const items = await Inventory.find().populate('product_id warehouse_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Inventory ro'yxati olindi",
@@ -39,7 +39,7 @@ const getInventorys = async (req, res) => {
 
 const getInventoryById = async (req, res) => {
   try {
-    const item = await Inventory.findById(req.params.id);
+    const item = await Inventory.findById(req.params.id).populate('product_id warehouse_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Inventory topilmadi' });
     }

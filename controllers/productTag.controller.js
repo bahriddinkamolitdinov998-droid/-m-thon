@@ -21,7 +21,7 @@ const createProductTag = async (req, res) => {
 
 const getProductTags = async (req, res) => {
   try {
-    const items = await ProductTag.find();
+    const items = await ProductTag.find().populate('product_id tag_id');
     return res.status(200).json({
       success: true,
       message: "Barcha ProductTag ro'yxati olindi",
@@ -39,7 +39,7 @@ const getProductTags = async (req, res) => {
 
 const getProductTagById = async (req, res) => {
   try {
-    const item = await ProductTag.findById(req.params.id);
+    const item = await ProductTag.findById(req.params.id).populate('product_id tag_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'ProductTag topilmadi' });
     }

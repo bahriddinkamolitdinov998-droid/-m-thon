@@ -21,7 +21,7 @@ const createCategory = async (req, res) => {
 
 const getCategorys = async (req, res) => {
   try {
-    const items = await Category.find();
+    const items = await Category.find().populate('parent_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Category ro'yxati olindi",
@@ -39,7 +39,7 @@ const getCategorys = async (req, res) => {
 
 const getCategoryById = async (req, res) => {
   try {
-    const item = await Category.findById(req.params.id);
+    const item = await Category.findById(req.params.id).populate('parent_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Category topilmadi' });
     }
@@ -115,7 +115,7 @@ const searchCategory = async (req, res) => {
         { name: { $regex: query, $options: 'i' } },
         { slug: { $regex: query, $options: 'i' } },
       ],
-    });
+    }).populate('parent_id');
 
     if (result.length === 0) {
       return res.json({ message: 'Bunday category topilmadi' });

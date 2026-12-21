@@ -21,7 +21,7 @@ const createOrderItem = async (req, res) => {
 
 const getOrderItems = async (req, res) => {
   try {
-    const items = await OrderItem.find();
+    const items = await OrderItem.find().populate('order_id product_id');
     return res.status(200).json({
       success: true,
       message: "Barcha OrderItem ro'yxati olindi",
@@ -39,7 +39,7 @@ const getOrderItems = async (req, res) => {
 
 const getOrderItemById = async (req, res) => {
   try {
-    const item = await OrderItem.findById(req.params.id);
+    const item = await OrderItem.findById(req.params.id).populate('order_id product_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'OrderItem topilmadi' });
     }

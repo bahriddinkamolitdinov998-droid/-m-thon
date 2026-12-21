@@ -21,7 +21,7 @@ const createReview = async (req, res) => {
 
 const getReviews = async (req, res) => {
   try {
-    const items = await Review.find();
+    const items = await Review.find().populate('user_id product_id');
     return res.status(200).json({
       success: true,
       message: "Barcha Review ro'yxati olindi",
@@ -39,7 +39,7 @@ const getReviews = async (req, res) => {
 
 const getReviewById = async (req, res) => {
   try {
-    const item = await Review.findById(req.params.id);
+    const item = await Review.findById(req.params.id).populate('user_id product_id');
     if (!item) {
       return res.status(404).json({ success: false, message: 'Review topilmadi' });
     }
@@ -114,7 +114,7 @@ const searchReview = async (req, res) => {
       $or: [
         { comment: { $regex: query, $options: 'i' } },
       ],
-    });
+    }).populate('user_id product_id');
 
     if (result.length === 0) {
       return res.json({ message: 'Bunday review topilmadi' });
