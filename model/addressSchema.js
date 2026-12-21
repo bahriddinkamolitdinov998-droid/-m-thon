@@ -2,13 +2,13 @@ const { Schema, model } = require('mongoose');
 
 const addressSchema = new Schema({
   user_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  city: { type: String, required: true, maxlength: 60 },
-  district: { type: String, maxlength: 60 },
-  street: { type: String, required: true, maxlength: 120 },
-  house_number: { type: String, maxlength: 10 },
-  postal_code: { type: String, maxlength: 10 },
+  city: { type: String, required: true },
+  district: { type: String },
+  street: { type: String, required: true },
+  house_number: { type: String },
+  postal_code: { type: String },
   is_default: { type: Boolean, default: false },
-});
+}, { timestamps: true });
 
-const Address = model('Address', addressSchema, 'addresses');
+const Address = model('Address', addressSchema);
 module.exports = { Address };

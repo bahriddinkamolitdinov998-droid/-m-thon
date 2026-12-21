@@ -2,19 +2,18 @@ const { Address } = require('../model/addressSchema');
 
 const createAddress = async (req, res) => {
   try {
-    const { user_id, city, district, street, house_number, postal_code, is_default } = req.body;
-    const newAddress = new Address({ user_id, city, district, street, house_number, postal_code, is_default });
-    await newAddress.save();
+    const item = new Address(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Address muvaffaqiyatli yaratildi.",
-      innerData: newAddress,
+      message: 'Address muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createAddress:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Address yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Address yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createAddress = async (req, res) => {
 
 const getAddresss = async (req, res) => {
   try {
-    const items = await Address.find({});
-    res.json({
+    const items = await Address.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Address ro'yxati olingan",
+      message: "Barcha Address ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching address:', error);
-    res.status(500).json({
+    console.error('Error in getAddresss:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Address olishda xato yuz berdi.",
+      message: 'Server xatosi: Address larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,71 +41,73 @@ const getAddressById = async (req, res) => {
   try {
     const item = await Address.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Address topilmadi" });
+      return res.status(404).json({ success: false, message: 'Address topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Address topildi",
+      message: 'Address topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getAddressById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Address ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateAddress = async (req, res) => {
   try {
-    const { user_id, city, district, street, house_number, postal_code, is_default } = req.body;
-    const updatedItem = await Address.findByIdAndUpdate(
-      req.params.id,
-      { user_id, city, district, street, house_number, postal_code, is_default },
-      { new: true }
-    );
+    const updatedItem = await Address.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Address topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Address topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Address muvaffaqiyatli yangilandi!",
+      message: 'Address muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateAddress:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Address ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteAddress = async (req, res) => {
   try {
-    const item = await Address.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Address topilmadi" });
+    const deletedItem = await Address.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Address topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Address o'chirildi",
-      innerData: item,
+      message: "Address muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteAddress:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Address ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search Address------------------------------
 
 const searchAddress = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await Address.find({
@@ -118,17 +120,12 @@ const searchAddress = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: "Bunday Address topilmadi",
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday address topilmadi' });
     }
-
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching address:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to search address' });
+    console.error('Error fetching address:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch address' });
   }
 };
 

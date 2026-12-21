@@ -6,7 +6,7 @@ const reviewSchema = new Schema({
   rating: { type: Number, required: true },
   comment: { type: String },
   created_at: { type: Date, default: Date.now },
-});
+}, { timestamps: true });
 
-const Review = model('Review', reviewSchema, 'reviews');
+const Review = model('Review', reviewSchema);
 module.exports = { Review };

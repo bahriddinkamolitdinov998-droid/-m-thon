@@ -2,19 +2,18 @@ const { Product } = require('../model/productSchema');
 
 const createProduct = async (req, res) => {
   try {
-    const { category_id, brand_id, name, description, price, discount_percent, is_active } = req.body;
-    const newProduct = new Product({ category_id, brand_id, name, description, price, discount_percent, is_active });
-    await newProduct.save();
+    const item = new Product(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Product muvaffaqiyatli yaratildi.",
-      innerData: newProduct,
+      message: 'Product muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createProduct:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Product yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Product yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
   try {
-    const items = await Product.find({});
-    res.json({
+    const items = await Product.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Product ro'yxati olingan",
+      message: "Barcha Product ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching product:', error);
-    res.status(500).json({
+    console.error('Error in getProducts:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Product olishda xato yuz berdi.",
+      message: 'Server xatosi: Product larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,71 +41,73 @@ const getProductById = async (req, res) => {
   try {
     const item = await Product.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Product topilmadi" });
+      return res.status(404).json({ success: false, message: 'Product topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Product topildi",
+      message: 'Product topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getProductById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Product ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateProduct = async (req, res) => {
   try {
-    const { category_id, brand_id, name, description, price, discount_percent, is_active } = req.body;
-    const updatedItem = await Product.findByIdAndUpdate(
-      req.params.id,
-      { category_id, brand_id, name, description, price, discount_percent, is_active },
-      { new: true }
-    );
+    const updatedItem = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Product topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Product topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Product muvaffaqiyatli yangilandi!",
+      message: 'Product muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateProduct:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Product ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteProduct = async (req, res) => {
   try {
-    const item = await Product.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Product topilmadi" });
+    const deletedItem = await Product.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Product topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Product o'chirildi",
-      innerData: item,
+      message: "Product muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteProduct:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Product ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search Product------------------------------
 
 const searchProduct = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await Product.find({
@@ -116,17 +118,12 @@ const searchProduct = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: "Bunday Product topilmadi",
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday product topilmadi' });
     }
-
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching product:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to search product' });
+    console.error('Error fetching product:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch product' });
   }
 };
 

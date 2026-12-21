@@ -4,45 +4,28 @@ const jwt = require('jsonwebtoken');
 
 const createUser = async (req, res) => {
   try {
-    const {
-      first_name,
-      last_name,
-      email,
-      phone_number,
-      password_hash,
-      birth_date,
-      is_active,
-    } = req.body;
-    const existingUser = await User.findOne({ email });
-
+    const existingUser = await User.findOne({ email: req.body.email });
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: "Bu email bilan ro'yxatdan o'tgan foydalanuvchi mavjud.",
+        message: "Bu email bilan ro'yxatdan o'tgan foydalanuvchi mavjud",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password_hash, 10);
-    const newUser = new User({
-      first_name,
-      last_name,
-      email,
-      phone_number,
-      password_hash: hashedPassword,
-      birth_date,
-      is_active,
-    });
+    const hashedPassword = await bcrypt.hash(req.body.password_hash, 10);
+    const newUser = new User({ ...req.body, password_hash: hashedPassword });
     await newUser.save();
     return res.status(201).json({
       success: true,
-      message: "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi.",
+      message: "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi",
       innerData: newUser,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createUser:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Ro'yxatdan o'tish jarayonida xato yuz berdi",
+      message: "Server xatosi: Ro'yxatdan o'tishda xatolik",
+      error: error.message,
     });
   }
 };
@@ -52,126 +35,119 @@ const postLogin = async (req, res) => {
     const { email, password_hash } = req.body;
     const user = await User.findOne({ email });
     if (!user) {
-      return res
-        .status(401)
-        .json({ success: false, message: 'email invalide' });
+      return res.status(401).json({ success: false, message: 'email invalide' });
     }
 
     const passwordMatch = await bcrypt.compare(password_hash, user.password_hash);
     if (!passwordMatch) {
-      return res
-        .status(401)
-        .json({ success: false, message: 'Email or password is invalid' });
+      return res.status(401).json({ success: false, message: 'Email or password is invalid' });
     }
 
     const token = jwt.sign({ email: user.email }, process.env.JWT_SECRET || 'secret');
     return res.json({ message: 'Token', token: token });
   } catch (error) {
-    console.error('Error', error);
+    console.error('Error in postLogin:', error);
     return res.status(500).json({
       success: false,
-      message: 'Server error: An error occurred during login process',
+      message: 'Server xatosi: Login jarayonida xatolik',
+      error: error.message,
     });
   }
 };
 
 const getUsers = async (req, res) => {
   try {
-    const users = await User.find({});
-    res.json({
+    const items = await User.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha foydalanuvchilar ro'yxati olingan",
-      innerData: users,
+      message: "Barcha User ro'yxati olindi",
+      innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching users:', error);
-    res.status(500).json({
+    console.error('Error in getUsers:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Server xatosi: Foydalanuvchilarni olishda xato yuz berdi.',
+      message: 'Server xatosi: User larni olishda xatolik',
+      error: error.message,
     });
   }
 };
 
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+    const item = await User.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ success: false, message: 'User topilmadi' });
     }
-    res.json({ success: true, message: 'User found', innerData: user });
+    return res.status(200).json({
+      success: true,
+      message: 'User topildi',
+      innerData: item,
+    });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getUserById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: User ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateUser = async (req, res) => {
   try {
-    const {
-      first_name,
-      last_name,
-      email,
-      phone_number,
-      password_hash,
-      birth_date,
-      is_active,
-    } = req.body;
-    const updateData = {
-      first_name,
-      last_name,
-      email,
-      phone_number,
-      birth_date,
-      is_active,
-    };
-    if (password_hash) {
-      updateData.password_hash = await bcrypt.hash(password_hash, 10);
+    const updateData = { ...req.body };
+    if (req.body.password_hash) {
+      updateData.password_hash = await bcrypt.hash(req.body.password_hash, 10);
     }
-    const updatedUser = await User.findByIdAndUpdate(
-      req.params.id,
-      updateData,
-      { new: true }
-    );
-    if (!updatedUser) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
+    const updatedItem = await User.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    if (!updatedItem) {
+      return res.status(404).json({ success: false, message: 'User topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: 'User updated successfully!',
-      innerData: updatedUser,
+      message: 'User muvaffaqiyatli yangilandi',
+      innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateUser:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal server Error',
-      error: err.message,
+      message: 'Server xatosi: User ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteUser = async (req, res) => {
   try {
-    const user = await User.findByIdAndDelete(req.params.id);
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+    const deletedItem = await User.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'User topilmadi' });
     }
-    res.json({ success: true, message: 'User deleted', innerData: user });
+    return res.status(200).json({
+      success: true,
+      message: "User muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
+    });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteUser:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: User ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search User------------------------------
 
 const searchUsers = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await User.find({
@@ -184,16 +160,12 @@ const searchUsers = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: 'Bunday foydalanuvchi topilmadi',
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday user topilmadi' });
     }
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching users:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to fetch users' });
+    console.error('Error fetching user:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch user' });
   }
 };
 

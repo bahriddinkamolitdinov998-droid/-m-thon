@@ -2,19 +2,18 @@ const { Review } = require('../model/reviewSchema');
 
 const createReview = async (req, res) => {
   try {
-    const { user_id, product_id, rating, comment } = req.body;
-    const newReview = new Review({ user_id, product_id, rating, comment });
-    await newReview.save();
+    const item = new Review(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Review muvaffaqiyatli yaratildi.",
-      innerData: newReview,
+      message: 'Review muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createReview:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Review yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Review yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createReview = async (req, res) => {
 
 const getReviews = async (req, res) => {
   try {
-    const items = await Review.find({});
-    res.json({
+    const items = await Review.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Review ro'yxati olingan",
+      message: "Barcha Review ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching review:', error);
-    res.status(500).json({
+    console.error('Error in getReviews:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Review olishda xato yuz berdi.",
+      message: 'Server xatosi: Review larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,71 +41,73 @@ const getReviewById = async (req, res) => {
   try {
     const item = await Review.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Review topilmadi" });
+      return res.status(404).json({ success: false, message: 'Review topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Review topildi",
+      message: 'Review topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getReviewById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Review ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateReview = async (req, res) => {
   try {
-    const { user_id, product_id, rating, comment } = req.body;
-    const updatedItem = await Review.findByIdAndUpdate(
-      req.params.id,
-      { user_id, product_id, rating, comment },
-      { new: true }
-    );
+    const updatedItem = await Review.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Review topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Review topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Review muvaffaqiyatli yangilandi!",
+      message: 'Review muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateReview:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Review ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteReview = async (req, res) => {
   try {
-    const item = await Review.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Review topilmadi" });
+    const deletedItem = await Review.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Review topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Review o'chirildi",
-      innerData: item,
+      message: "Review muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteReview:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Review ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search Review------------------------------
 
 const searchReview = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await Review.find({
@@ -115,17 +117,12 @@ const searchReview = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: "Bunday Review topilmadi",
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday review topilmadi' });
     }
-
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching review:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to search review' });
+    console.error('Error fetching review:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch review' });
   }
 };
 

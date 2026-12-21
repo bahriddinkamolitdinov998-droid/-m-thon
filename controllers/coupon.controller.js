@@ -2,26 +2,18 @@ const { Coupon } = require('../model/couponSchema');
 
 const createCoupon = async (req, res) => {
   try {
-    const { code, discount_percent, valid_from, valid_to, usage_limit, is_active } = req.body;
-    const existingCoupon = await Coupon.findOne({ code });
-    if (existingCoupon) {
-      return res.status(400).json({
-        success: false,
-        message: "Bu Coupon allaqachon mavjud.",
-      });
-    }
-    const newCoupon = new Coupon({ code, discount_percent, valid_from, valid_to, usage_limit, is_active });
-    await newCoupon.save();
+    const item = new Coupon(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Coupon muvaffaqiyatli yaratildi.",
-      innerData: newCoupon,
+      message: 'Coupon muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createCoupon:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Coupon yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Coupon yaratishda xatolik',
       error: error.message,
     });
   }
@@ -29,17 +21,18 @@ const createCoupon = async (req, res) => {
 
 const getCoupons = async (req, res) => {
   try {
-    const items = await Coupon.find({});
-    res.json({
+    const items = await Coupon.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Coupon ro'yxati olingan",
+      message: "Barcha Coupon ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching coupon:', error);
-    res.status(500).json({
+    console.error('Error in getCoupons:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Coupon olishda xato yuz berdi.",
+      message: 'Server xatosi: Coupon larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -48,71 +41,73 @@ const getCouponById = async (req, res) => {
   try {
     const item = await Coupon.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Coupon topilmadi" });
+      return res.status(404).json({ success: false, message: 'Coupon topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Coupon topildi",
+      message: 'Coupon topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getCouponById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Coupon ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateCoupon = async (req, res) => {
   try {
-    const { code, discount_percent, valid_from, valid_to, usage_limit, is_active } = req.body;
-    const updatedItem = await Coupon.findByIdAndUpdate(
-      req.params.id,
-      { code, discount_percent, valid_from, valid_to, usage_limit, is_active },
-      { new: true }
-    );
+    const updatedItem = await Coupon.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Coupon topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Coupon topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Coupon muvaffaqiyatli yangilandi!",
+      message: 'Coupon muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateCoupon:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Coupon ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteCoupon = async (req, res) => {
   try {
-    const item = await Coupon.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Coupon topilmadi" });
+    const deletedItem = await Coupon.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Coupon topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Coupon o'chirildi",
-      innerData: item,
+      message: "Coupon muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteCoupon:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Coupon ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search Coupon------------------------------
 
 const searchCoupon = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await Coupon.find({
@@ -122,17 +117,12 @@ const searchCoupon = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: "Bunday Coupon topilmadi",
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday coupon topilmadi' });
     }
-
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching coupon:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to search coupon' });
+    console.error('Error fetching coupon:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch coupon' });
   }
 };
 

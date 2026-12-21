@@ -2,19 +2,18 @@ const { OrderItem } = require('../model/orderItemSchema');
 
 const createOrderItem = async (req, res) => {
   try {
-    const { order_id, product_id, quantity, unit_price } = req.body;
-    const newOrderItem = new OrderItem({ order_id, product_id, quantity, unit_price });
-    await newOrderItem.save();
+    const item = new OrderItem(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "OrderItem muvaffaqiyatli yaratildi.",
-      innerData: newOrderItem,
+      message: 'OrderItem muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createOrderItem:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: OrderItem yaratishda xato yuz berdi.",
+      message: 'Server xatosi: OrderItem yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createOrderItem = async (req, res) => {
 
 const getOrderItems = async (req, res) => {
   try {
-    const items = await OrderItem.find({});
-    res.json({
+    const items = await OrderItem.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha OrderItem ro'yxati olingan",
+      message: "Barcha OrderItem ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching orderItem:', error);
-    res.status(500).json({
+    console.error('Error in getOrderItems:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: OrderItem olishda xato yuz berdi.",
+      message: 'Server xatosi: OrderItem larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,62 +41,62 @@ const getOrderItemById = async (req, res) => {
   try {
     const item = await OrderItem.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "OrderItem topilmadi" });
+      return res.status(404).json({ success: false, message: 'OrderItem topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "OrderItem topildi",
+      message: 'OrderItem topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getOrderItemById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: OrderItem ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateOrderItem = async (req, res) => {
   try {
-    const { order_id, product_id, quantity, unit_price } = req.body;
-    const updatedItem = await OrderItem.findByIdAndUpdate(
-      req.params.id,
-      { order_id, product_id, quantity, unit_price },
-      { new: true }
-    );
+    const updatedItem = await OrderItem.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "OrderItem topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'OrderItem topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "OrderItem muvaffaqiyatli yangilandi!",
+      message: 'OrderItem muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateOrderItem:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: OrderItem ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteOrderItem = async (req, res) => {
   try {
-    const item = await OrderItem.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "OrderItem topilmadi" });
+    const deletedItem = await OrderItem.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'OrderItem topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "OrderItem o'chirildi",
-      innerData: item,
+      message: "OrderItem muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteOrderItem:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: OrderItem ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
 

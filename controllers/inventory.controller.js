@@ -2,19 +2,18 @@ const { Inventory } = require('../model/inventorySchema');
 
 const createInventory = async (req, res) => {
   try {
-    const { product_id, warehouse_id, quantity } = req.body;
-    const newInventory = new Inventory({ product_id, warehouse_id, quantity });
-    await newInventory.save();
+    const item = new Inventory(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Inventory muvaffaqiyatli yaratildi.",
-      innerData: newInventory,
+      message: 'Inventory muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createInventory:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Inventory yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Inventory yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createInventory = async (req, res) => {
 
 const getInventorys = async (req, res) => {
   try {
-    const items = await Inventory.find({});
-    res.json({
+    const items = await Inventory.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Inventory ro'yxati olingan",
+      message: "Barcha Inventory ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching inventory:', error);
-    res.status(500).json({
+    console.error('Error in getInventorys:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Inventory olishda xato yuz berdi.",
+      message: 'Server xatosi: Inventory larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,62 +41,62 @@ const getInventoryById = async (req, res) => {
   try {
     const item = await Inventory.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Inventory topilmadi" });
+      return res.status(404).json({ success: false, message: 'Inventory topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Inventory topildi",
+      message: 'Inventory topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getInventoryById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Inventory ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateInventory = async (req, res) => {
   try {
-    const { product_id, warehouse_id, quantity } = req.body;
-    const updatedItem = await Inventory.findByIdAndUpdate(
-      req.params.id,
-      { product_id, warehouse_id, quantity },
-      { new: true }
-    );
+    const updatedItem = await Inventory.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Inventory topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Inventory topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Inventory muvaffaqiyatli yangilandi!",
+      message: 'Inventory muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateInventory:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Inventory ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteInventory = async (req, res) => {
   try {
-    const item = await Inventory.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Inventory topilmadi" });
+    const deletedItem = await Inventory.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Inventory topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Inventory o'chirildi",
-      innerData: item,
+      message: "Inventory muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteInventory:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Inventory ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
 

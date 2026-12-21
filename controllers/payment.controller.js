@@ -2,26 +2,18 @@ const { Payment } = require('../model/paymentSchema');
 
 const createPayment = async (req, res) => {
   try {
-    const { order_id, amount, method, status, transaction_code, paid_at } = req.body;
-    const existingPayment = await Payment.findOne({ order_id });
-    if (existingPayment) {
-      return res.status(400).json({
-        success: false,
-        message: "Bu Payment allaqachon mavjud.",
-      });
-    }
-    const newPayment = new Payment({ order_id, amount, method, status, transaction_code, paid_at });
-    await newPayment.save();
+    const item = new Payment(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Payment muvaffaqiyatli yaratildi.",
-      innerData: newPayment,
+      message: 'Payment muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createPayment:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Payment yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Payment yaratishda xatolik',
       error: error.message,
     });
   }
@@ -29,17 +21,18 @@ const createPayment = async (req, res) => {
 
 const getPayments = async (req, res) => {
   try {
-    const items = await Payment.find({});
-    res.json({
+    const items = await Payment.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Payment ro'yxati olingan",
+      message: "Barcha Payment ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching payment:', error);
-    res.status(500).json({
+    console.error('Error in getPayments:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Payment olishda xato yuz berdi.",
+      message: 'Server xatosi: Payment larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -48,71 +41,73 @@ const getPaymentById = async (req, res) => {
   try {
     const item = await Payment.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Payment topilmadi" });
+      return res.status(404).json({ success: false, message: 'Payment topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Payment topildi",
+      message: 'Payment topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getPaymentById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Payment ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updatePayment = async (req, res) => {
   try {
-    const { order_id, amount, method, status, transaction_code, paid_at } = req.body;
-    const updatedItem = await Payment.findByIdAndUpdate(
-      req.params.id,
-      { order_id, amount, method, status, transaction_code, paid_at },
-      { new: true }
-    );
+    const updatedItem = await Payment.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Payment topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Payment topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Payment muvaffaqiyatli yangilandi!",
+      message: 'Payment muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updatePayment:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Payment ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deletePayment = async (req, res) => {
   try {
-    const item = await Payment.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Payment topilmadi" });
+    const deletedItem = await Payment.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Payment topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Payment o'chirildi",
-      innerData: item,
+      message: "Payment muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deletePayment:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Payment ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search Payment------------------------------
 
 const searchPayment = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await Payment.find({
@@ -124,17 +119,12 @@ const searchPayment = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: "Bunday Payment topilmadi",
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday payment topilmadi' });
     }
-
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching payment:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to search payment' });
+    console.error('Error fetching payment:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch payment' });
   }
 };
 

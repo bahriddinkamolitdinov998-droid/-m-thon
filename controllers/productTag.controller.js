@@ -2,19 +2,18 @@ const { ProductTag } = require('../model/productTagSchema');
 
 const createProductTag = async (req, res) => {
   try {
-    const { product_id, tag_id } = req.body;
-    const newProductTag = new ProductTag({ product_id, tag_id });
-    await newProductTag.save();
+    const item = new ProductTag(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "ProductTag muvaffaqiyatli yaratildi.",
-      innerData: newProductTag,
+      message: 'ProductTag muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createProductTag:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: ProductTag yaratishda xato yuz berdi.",
+      message: 'Server xatosi: ProductTag yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createProductTag = async (req, res) => {
 
 const getProductTags = async (req, res) => {
   try {
-    const items = await ProductTag.find({});
-    res.json({
+    const items = await ProductTag.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha ProductTag ro'yxati olingan",
+      message: "Barcha ProductTag ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching productTag:', error);
-    res.status(500).json({
+    console.error('Error in getProductTags:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: ProductTag olishda xato yuz berdi.",
+      message: 'Server xatosi: ProductTag larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,62 +41,62 @@ const getProductTagById = async (req, res) => {
   try {
     const item = await ProductTag.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "ProductTag topilmadi" });
+      return res.status(404).json({ success: false, message: 'ProductTag topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "ProductTag topildi",
+      message: 'ProductTag topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getProductTagById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: ProductTag ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateProductTag = async (req, res) => {
   try {
-    const { product_id, tag_id } = req.body;
-    const updatedItem = await ProductTag.findByIdAndUpdate(
-      req.params.id,
-      { product_id, tag_id },
-      { new: true }
-    );
+    const updatedItem = await ProductTag.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "ProductTag topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'ProductTag topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "ProductTag muvaffaqiyatli yangilandi!",
+      message: 'ProductTag muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateProductTag:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: ProductTag ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteProductTag = async (req, res) => {
   try {
-    const item = await ProductTag.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "ProductTag topilmadi" });
+    const deletedItem = await ProductTag.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'ProductTag topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "ProductTag o'chirildi",
-      innerData: item,
+      message: "ProductTag muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteProductTag:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: ProductTag ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
 

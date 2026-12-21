@@ -2,19 +2,18 @@ const { Order } = require('../model/orderSchema');
 
 const createOrder = async (req, res) => {
   try {
-    const { user_id, address_id, coupon_id, status, total_amount, delivered_at } = req.body;
-    const newOrder = new Order({ user_id, address_id, coupon_id, status, total_amount, delivered_at });
-    await newOrder.save();
+    const item = new Order(req.body);
+    await item.save();
     return res.status(201).json({
       success: true,
-      message: "Order muvaffaqiyatli yaratildi.",
-      innerData: newOrder,
+      message: 'Order muvaffaqiyatli yaratildi',
+      innerData: item,
     });
   } catch (error) {
-    console.error('Xato:', error);
+    console.error('Error in createOrder:', error);
     return res.status(500).json({
       success: false,
-      message: "Server xatosi: Order yaratishda xato yuz berdi.",
+      message: 'Server xatosi: Order yaratishda xatolik',
       error: error.message,
     });
   }
@@ -22,17 +21,18 @@ const createOrder = async (req, res) => {
 
 const getOrders = async (req, res) => {
   try {
-    const items = await Order.find({});
-    res.json({
+    const items = await Order.find();
+    return res.status(200).json({
       success: true,
-      message: "Barcha Order ro'yxati olingan",
+      message: "Barcha Order ro'yxati olindi",
       innerData: items,
     });
   } catch (error) {
-    console.error('Error fetching order:', error);
-    res.status(500).json({
+    console.error('Error in getOrders:', error);
+    return res.status(500).json({
       success: false,
-      message: "Server xatosi: Order olishda xato yuz berdi.",
+      message: 'Server xatosi: Order larni olishda xatolik',
+      error: error.message,
     });
   }
 };
@@ -41,71 +41,73 @@ const getOrderById = async (req, res) => {
   try {
     const item = await Order.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Order topilmadi" });
+      return res.status(404).json({ success: false, message: 'Order topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Order topildi",
+      message: 'Order topildi',
       innerData: item,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in getOrderById:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server xatosi: Order ni olishda xatolik',
+      error: error.message,
+    });
   }
 };
 
 const updateOrder = async (req, res) => {
   try {
-    const { user_id, address_id, coupon_id, status, total_amount, delivered_at } = req.body;
-    const updatedItem = await Order.findByIdAndUpdate(
-      req.params.id,
-      { user_id, address_id, coupon_id, status, total_amount, delivered_at },
-      { new: true }
-    );
+    const updatedItem = await Order.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedItem) {
-      return res.status(404).json({
-        success: false,
-        message: "Order topilmadi",
-      });
+      return res.status(404).json({ success: false, message: 'Order topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Order muvaffaqiyatli yangilandi!",
+      message: 'Order muvaffaqiyatli yangilandi',
       innerData: updatedItem,
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({
+  } catch (error) {
+    console.error('Error in updateOrder:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
-      error: err.message,
+      message: 'Server xatosi: Order ni yangilashda xatolik',
+      error: error.message,
     });
   }
 };
 
 const deleteOrder = async (req, res) => {
   try {
-    const item = await Order.findByIdAndDelete(req.params.id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: "Order topilmadi" });
+    const deletedItem = await Order.findByIdAndDelete(req.params.id);
+    if (!deletedItem) {
+      return res.status(404).json({ success: false, message: 'Order topilmadi' });
     }
-    res.json({
+    return res.status(200).json({
       success: true,
-      message: "Order o'chirildi",
-      innerData: item,
+      message: "Order muvaffaqiyatli o'chirildi",
+      innerData: deletedItem,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error in deleteOrder:', error);
+    return res.status(500).json({
+      success: false,
+      message: "Server xatosi: Order ni o'chirishda xatolik",
+      error: error.message,
+    });
   }
 };
+
+// -------------------------------search Order------------------------------
 
 const searchOrder = async (req, res) => {
   try {
     const { query } = req.query;
 
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Invalid search query' });
+    if (!query || typeof query != 'string') {
+      return res.status(400).json({ message: 'Invalid search query' });
     }
 
     const result = await Order.find({
@@ -115,17 +117,12 @@ const searchOrder = async (req, res) => {
     });
 
     if (result.length === 0) {
-      return res.json({
-        success: true,
-        message: "Bunday Order topilmadi",
-        innerData: [],
-      });
+      return res.json({ message: 'Bunday order topilmadi' });
     }
-
-    res.json({ success: true, innerData: result });
+    res.json(result);
   } catch (err) {
-    console.error('Error searching order:', err);
-    res.status(500).json({ success: false, message: 'Server error: Failed to search order' });
+    console.error('Error fetching order:', err);
+    res.status(500).json({ message: 'Server error: Failed to fetch order' });
   }
 };
 

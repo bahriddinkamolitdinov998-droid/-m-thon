@@ -59,43 +59,7 @@ const {
  *       500:
  *         description: Server xatosi
  */
-/**
- * @swagger
- * /warehouses/create:
- *   post:
- *     summary: Yangi Warehouse yaratish
- *     tags: [Warehouses]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *               - city
- *             properties:
- *               name:
- *                 type: string
- *                 example: Asosiy ombor
- *               city:
- *                 type: string
- *                 example: Toshkent
- *               address:
- *                 type: string
- *                 example: Sergeli 5
- *               phone_number:
- *                 type: string
- *                 example: "+998901234567"
- *     responses:
- *       201:
- *         description: Warehouse yaratildi
- *       400:
- *         description: Validatsiya xatosi
- *       500:
- *         description: Server xatosi
- */
-warehouse.post(['/create', '/createWarehouse'], validationSchema(createWarehouseValidationSchema), createWarehouse);
+warehouse.post('/createWarehouse', validationSchema(createWarehouseValidationSchema), createWarehouse);
 
 /**
  * @swagger
@@ -109,19 +73,7 @@ warehouse.post(['/create', '/createWarehouse'], validationSchema(createWarehouse
  *       500:
  *         description: Server xatosi
  */
-/**
- * @swagger
- * /warehouses/all:
- *   get:
- *     summary: Barcha Warehouse larni olish
- *     tags: [Warehouses]
- *     responses:
- *       200:
- *         description: Barcha Warehouse ro'yxati
- *       500:
- *         description: Server xatosi
- */
-warehouse.get(['/all', '/getWarehouses'], getWarehouses);
+warehouse.get('/getWarehouses', getWarehouses);
 
 /**
  * @swagger
@@ -144,27 +96,7 @@ warehouse.get(['/all', '/getWarehouses'], getWarehouses);
  *       500:
  *         description: Server xatosi
  */
-/**
- * @swagger
- * /warehouses/{id}:
- *   get:
- *     summary: Warehouse ni ID bo'yicha olish
- *     tags: [Warehouses]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Warehouse topildi
- *       404:
- *         description: Warehouse topilmadi
- */
-warehouse.get('/searchWarehouse', searchWarehouse);
-
-warehouse.get(['/:id', '/getWarehouse/:id'], getWarehouseById);
+warehouse.get('/getWarehouse/:id', getWarehouseById);
 
 /**
  * @swagger
@@ -206,40 +138,7 @@ warehouse.get(['/:id', '/getWarehouse/:id'], getWarehouseById);
  *       500:
  *         description: Server xatosi
  */
-/**
- * @swagger
- * /warehouses/{id}:
- *   put:
- *     summary: Warehouse ni yangilash
- *     tags: [Warehouses]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               name:
- *                 type: string
- *               city:
- *                 type: string
- *               address:
- *                 type: string
- *               phone_number:
- *                 type: string
- *     responses:
- *       200:
- *         description: Warehouse yangilandi
- *       404:
- *         description: Warehouse topilmadi
- */
-warehouse.put(['/:id', '/updateWarehouse/:id'], validationSchema(updateWarehouseValidationSchema), updateWarehouse);
+warehouse.put('/updateWarehouse/:id', validationSchema(updateWarehouseValidationSchema), updateWarehouse);
 
 /**
  * @swagger
@@ -262,25 +161,7 @@ warehouse.put(['/:id', '/updateWarehouse/:id'], validationSchema(updateWarehouse
  *       500:
  *         description: Server xatosi
  */
-/**
- * @swagger
- * /warehouses/{id}:
- *   delete:
- *     summary: Warehouse ni o'chirish
- *     tags: [Warehouses]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Warehouse o'chirildi
- *       404:
- *         description: Warehouse topilmadi
- */
-warehouse.delete(['/:id', '/deleteWarehouse/:id'], deleteWarehouse);
+warehouse.delete('/deleteWarehouse/:id', deleteWarehouse);
 
 /**
  * @swagger
@@ -303,5 +184,6 @@ warehouse.delete(['/:id', '/deleteWarehouse/:id'], deleteWarehouse);
  *       500:
  *         description: Server xatosi
  */
+warehouse.get('/searchWarehouse', searchWarehouse);
 
 module.exports = { warehouse };
